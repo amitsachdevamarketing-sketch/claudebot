@@ -50,6 +50,8 @@ export function resolveFailoverStatus(reason: FailoverReason): number | undefine
       return 408;
     case "format":
       return 400;
+    case "server_error":
+      return 503;
     default:
       return undefined;
   }
@@ -159,6 +161,9 @@ export function resolveFailoverReasonFromError(err: unknown): FailoverReason | n
   }
   if (status === 408) {
     return "timeout";
+  }
+  if (status !== undefined && status >= 500) {
+    return "server_error";
   }
 
   const code = (getErrorCode(err) ?? "").toUpperCase();
